@@ -135,3 +135,29 @@ async def test_dev_commands_scope_with_and_without_dev_guild() -> None:
         assert dev_guild_payload["contexts"] is None
     finally:
         await bot_scoped.close()
+
+
+async def test_misc_about_command_registration_and_contexts() -> None:
+    settings = Settings(
+        discord_token="test-token",
+        dev_user_ids=frozenset(),
+        dev_guild_id=None,
+        db_path=Path(":memory:"),
+        packs_path=PROJECT_ROOT / "data" / "packs.json",
+        smoke_cooldown_seconds=7.5,
+        sync_commands_on_startup=False,
+        log_level="INFO",
+    )
+    bot = MargaretBot(settings)
+    await bot.repo.connect()
+    try:
+        await bot.load_extension("cogs.misc")
+        global_commands = {cmd.name: cmd for cmd in bot.tree.get_commands()}
+        assert "about" in global_commands
+        assert "misc" not in global_commands
+
+        about_payload = global_commands["about"].to_dict(bot.tree)
+        assert about_payload["integration_types"] == [0, 1]
+        assert about_payload["contexts"] == [0, 1, 2]
+    finally:
+        await bot.close()

@@ -11,13 +11,7 @@ from utils.formatting import COLOR_SMOKE
 if TYPE_CHECKING:
     from bot import MargaretBot
 
-@app_commands.allowed_installs(guilds=True, users=True)
-@app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
-class MiscCog(
-    commands.Cog,
-    group_name="misc",
-    group_description="Miscellaneous commands for Margaret",
-):
+class MiscCog(commands.Cog):
     """Miscellaneous commands for Margaret for information."""
 
     def __init__(self, bot: MargaretBot) -> None:
@@ -28,6 +22,8 @@ class MiscCog(
         name="about",
         description="Simple information about Margaret",
     )
+    @app_commands.allowed_installs(guilds=True, users=True)
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def about(self, interaction: discord.Interaction) -> None:
         embed = discord.Embed(colour=COLOR_SMOKE)
         embed.description = "Margaret is a Discord bot created by `goodmorningkay` as a suggestion inspired by Sora's vape commands, but for cigarettes."
@@ -35,7 +31,10 @@ class MiscCog(
             name="Need help or have any suggestions?",
             value="[Join our Discord and we'll gladly help or listen.](https://discord.gg/hunZEeePwW)"
         )
-        embed.set_author(name="Margaret", icon_url=self.bot.user.avatar.url)  # type: ignore
+        embed.set_author(
+            name="Margaret",
+            icon_url=self.bot.user.display_avatar.url if self.bot.user is not None else None,
+        )
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
 async def setup(bot: MargaretBot) -> None:

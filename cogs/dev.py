@@ -469,7 +469,7 @@ class DevCog(
 
         reloaded: list[str] = []
         failed: list[str] = []
-        for ext in ("cogs.cigarettes", "cogs.dev"):
+        for ext in ("cogs.cigarettes", "cogs.dev", "cogs.misc"):
             try:
                 await self.bot.reload_extension(ext)
                 reloaded.append(ext)
