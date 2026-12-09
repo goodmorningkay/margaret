@@ -65,8 +65,16 @@ async def test_dev_commands_scope_with_and_without_dev_guild() -> None:
     try:
         await bot_global.load_extension("cogs.cigarettes")
         await bot_global.load_extension("cogs.dev")
-        global_names = {cmd.name for cmd in bot_global.tree.get_commands()}
-        assert global_names == {"cigarettes", "dev"}
+        global_commands = {cmd.name: cmd for cmd in bot_global.tree.get_commands()}
+        assert set(global_commands) == {"cigarettes", "dev"}
+
+        cig_payload = global_commands["cigarettes"].to_dict(bot_global.tree)
+        assert cig_payload["integration_types"] == [0, 1]
+        assert cig_payload["contexts"] == [0, 1, 2]
+
+        dev_global_payload = global_commands["dev"].to_dict(bot_global.tree)
+        assert dev_global_payload["integration_types"] == [0]
+        assert dev_global_payload["contexts"] == [0]
     finally:
         await bot_global.close()
 
@@ -87,14 +95,23 @@ async def test_dev_commands_scope_with_and_without_dev_guild() -> None:
     try:
         await bot_scoped.load_extension("cogs.cigarettes")
         await bot_scoped.load_extension("cogs.dev")
-        global_names = {cmd.name for cmd in bot_scoped.tree.get_commands()}
-        dev_guild_names = {
-            cmd.name
+        global_commands = {cmd.name: cmd for cmd in bot_scoped.tree.get_commands()}
+        dev_guild_commands = {
+            cmd.name: cmd
             for cmd in bot_scoped.tree.get_commands(
                 guild=discord.Object(id=dev_guild_id)
             )
         }
-        assert global_names == {"cigarettes"}
-        assert dev_guild_names == {"dev"}
+        assert set(global_commands) == {"cigarettes"}
+        assert set(dev_guild_commands) == {"dev"}
+
+        cig_payload = global_commands["cigarettes"].to_dict(bot_scoped.tree)
+        assert cig_payload["integration_types"] == [0, 1]
+        assert cig_payload["contexts"] == [0, 1, 2]
+
+        # Guild-scoped commands must not set integration_types/contexts or Discord rejects sync.
+        dev_guild_payload = dev_guild_commands["dev"].to_dict(bot_scoped.tree)
+        assert dev_guild_payload["integration_types"] is None
+        assert dev_guild_payload["contexts"] is None
     finally:
         await bot_scoped.close()

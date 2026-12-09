@@ -75,6 +75,8 @@ class SmokeCooldownTracker:
         self._last_used.pop(user_id, None)
 
 
+@app_commands.allowed_installs(guilds=True, users=True)
+@app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
 class CigarettesCog(
     commands.GroupCog,
     group_name="cigarettes",
@@ -246,7 +248,7 @@ class CigarettesCog(
                     embed=chosen_embed,
                     view=smoke_now_view,
                 )
-                smoke_now_view.message = select_interaction.message
+                smoke_now_view.message = await select_interaction.original_response()
 
             picker_view = PackSelectView(
                 author_id=interaction.user.id,
@@ -525,9 +527,10 @@ class CigarettesCog(
         guild_filter: int | None = None
         scope_label = "Global"
         if scope == "server":
-            if interaction.guild_id is not None and interaction.guild is not None:
+            if interaction.guild_id is not None:
                 guild_filter = interaction.guild_id
-                scope_label = interaction.guild.name
+                guild_name = interaction.guild.name if interaction.guild is not None else ""
+                scope_label = guild_name or "This Server"
             else:
                 scope_label = "Global (DMs)"
 

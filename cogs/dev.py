@@ -606,10 +606,20 @@ class DevCog(
 
 
 async def setup(bot: MargaretBot) -> None:
+    cog = DevCog(bot)
     if bot.settings.dev_guild_id is not None:
         await bot.add_cog(
-            DevCog(bot),
+            cog,
             guild=discord.Object(id=bot.settings.dev_guild_id),
         )
     else:
-        await bot.add_cog(DevCog(bot))
+        # Keep global /dev restricted to guild installs so it never leaks to user profiles or DMs.
+        if cog.app_command is not None:
+            cog.app_command.guild_only = True
+            cog.app_command.allowed_installs = app_commands.AppInstallationType(
+                guild=True, user=False
+            )
+            cog.app_command.allowed_contexts = app_commands.AppCommandContext(
+                guild=True, dm_channel=False, private_channel=False
+            )
+        await bot.add_cog(cog)

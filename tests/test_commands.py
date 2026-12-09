@@ -211,3 +211,53 @@ async def test_dev_commands_authorization_and_execution(bot_with_cogs: MargaretB
     assert backup_kwargs["ephemeral"] is True
     assert isinstance(backup_kwargs["file"], discord.File)
     backup_kwargs["file"].close()
+
+
+async def test_user_install_contexts_for_cigarettes_commands(bot_with_cogs: MargaretBot) -> None:
+    cog = bot_with_cogs.get_cog("CigarettesCog")
+    assert cog is not None
+
+    alice = _make_user(2001, "Alice")
+    bob = _make_user(2002, "Bob")
+
+    # Seed smokes in two separate external servers (bot not a member of either)
+    await bot_with_cogs.repo.record_smoke(alice.id, "marlboro_red", guild_id=8881)
+    await bot_with_cogs.repo.record_smoke(bob.id, "camel_filters", guild_id=8882)
+
+    # 1. Server leaderboard via user install where interaction.guild is None
+    inter_no_guild_obj = _make_interaction(alice, guild_id=8881)
+    inter_no_guild_obj.guild = None
+    await cog.leaderboard.callback(cog, inter_no_guild_obj, scope="server")
+    embed_none = inter_no_guild_obj.response.send_message.call_args.kwargs["embed"]
+    assert embed_none.title == "🚬 Cigarette Leaderboard — This Server"
+    assert f"<@{alice.id}>" in (embed_none.description or "")
+    assert f"<@{bob.id}>" not in (embed_none.description or "")
+
+    # 2. Server leaderboard via user install where interaction.guild is an unavailable Guild (name == "")
+    inter_unavailable_guild = _make_interaction(alice, guild_id=8881, guild_name="")
+    await cog.leaderboard.callback(cog, inter_unavailable_guild, scope="server")
+    embed_empty = inter_unavailable_guild.response.send_message.call_args.kwargs["embed"]
+    assert embed_empty.title == "🚬 Cigarette Leaderboard — This Server"
+    assert f"<@{alice.id}>" in (embed_empty.description or "")
+    assert f"<@{bob.id}>" not in (embed_empty.description or "")
+
+    # 3. Server leaderboard in a DM / Group DM (guild_id is None) falls back to Global (DMs)
+    inter_dm = _make_interaction(alice, guild_id=None)
+    await cog.leaderboard.callback(cog, inter_dm, scope="server")
+    embed_dm = inter_dm.response.send_message.call_args.kwargs["embed"]
+    assert embed_dm.title == "🚬 Cigarette Leaderboard — Global (DMs)"
+    assert f"<@{alice.id}>" in (embed_dm.description or "")
+    assert f"<@{bob.id}>" in (embed_dm.description or "")
+
+    # 4. Pack picker follow-up in a DM uses original_response() for SmokeNowView.message
+    charlie = _make_user(2003, "Charlie")
+    inter_dm_smoke = _make_interaction(charlie, guild_id=None)
+    await cog.smoke.callback(cog, inter_dm_smoke)
+    picker_view = inter_dm_smoke.response.send_message.call_args.kwargs["view"]
+    assert isinstance(picker_view, PackSelectView)
+
+    select_inter = _make_interaction(charlie, guild_id=None)
+    await picker_view.handle_selection(select_inter, "marlboro_red")
+    select_inter.original_response.assert_awaited_once()
+    smoke_now_view = select_inter.response.edit_message.call_args.kwargs["view"]
+    assert smoke_now_view.message is select_inter.original_response.return_value

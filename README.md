@@ -7,6 +7,8 @@ A lightweight Discord bot built with Python and `discord.py`, inspired by Sora's
 ## Features
 
 ### Cigarette Commands (`/cigarettes`)
+Works in servers, DMs, and group DMs — both when added to a server and when installed directly to a user's Discord profile.
+
 - **`/cigarettes smoke`** - Lights up your currently chosen cigarette (+1, globally tracked, 7.5s cooldown).
 - **`/cigarettes pick [pack]`** - Pick or switch your active cigarette pack.
 - **`/cigarettes packs`** - Browse the curated list of cigarette packs.
@@ -15,7 +17,7 @@ A lightweight Discord bot built with Python and `discord.py`, inspired by Sora's
 - **`/cigarettes reset`** - Reset your cigarettes smoked count to `0`.
 
 ### Developer Commands (`/dev`)
-Restricted to Discord application owners and any user IDs listed in `DEV_USER_IDS`. All responses are ephemeral. If `DEV_GUILD_ID` is set in `.env`, `/dev` commands register **only** in that server.
+Restricted to Discord application owners and any user IDs listed in `DEV_USER_IDS`. All responses are ephemeral and restricted to server installs (never exposed to user-profile installs). If `DEV_GUILD_ID` is set in `.env`, `/dev` commands register **only** in that server.
 
 - **`/dev overview`** - Discord guild/member reach, registered DB user counts, active smokers (total / 24h / 7d), SQLite disk size & WAL status, exact row counts per table, cigarette aggregates, top packs, and top commands.
 - **`/dev process`** - Gateway WebSocket ping, REST API round-trip ping, SQLite query ping, process RAM (RSS / VMS / %), host RAM, process/host CPU %, threads, active `asyncio` tasks, open FDs, uptime, Python/`discord.py` versions, and Git SHA.
@@ -33,7 +35,8 @@ Restricted to Discord application owners and any user IDs listed in `DEV_USER_ID
 - Python **3.12+**
 - A Discord bot application from the [Discord Developer Portal](https://discord.com/developers/applications)
   - No privileged intents are required.
-  - Invite the bot with the `bot` and `applications.commands` OAuth2 scopes.
+  - Under **Installation → Installation Contexts**, enable **Guild Install** (`bot` + `applications.commands`) and **User Install** (`applications.commands`) so users can add Margaret to servers or directly to their Discord profile.
+  - After enabling **User Install**, sync global commands (`/dev sync scope:global` or restart with `SYNC_COMMANDS_ON_STARTUP=true`).
 
 ### 2. Install Dependencies
 ```bash
