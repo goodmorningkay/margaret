@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 @app_commands.allowed_installs(guilds=True, users=True)
 @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
 class MiscCog(
-    commands.GroupCog,
+    commands.Cog,
     group_name="misc",
     group_description="Miscellaneous commands for Margaret",
 ):
