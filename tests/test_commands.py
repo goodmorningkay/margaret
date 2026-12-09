@@ -111,6 +111,10 @@ async def test_cigarettes_commands_end_to_end(bot_with_cogs: MargaretBot) -> Non
     smoke_kwargs = inter_smoke.response.send_message.call_args.kwargs
     assert isinstance(smoke_kwargs["embed"], discord.Embed)
     assert smoke_kwargs["embed"].author.name == "🚬 Alice lit up a Marlboro Red"
+    assert smoke_kwargs["embed"].description
+    assert "Marlboro Red" in smoke_kwargs["embed"].description
+    assert smoke_kwargs["embed"].fields == []
+    assert smoke_kwargs["embed"].footer.text is None
     assert "ephemeral" not in smoke_kwargs
     profile = await bot_with_cogs.repo.get_user(user.id)
     assert profile is not None and profile.smoked_count == 1
@@ -189,7 +193,7 @@ async def test_dev_commands_authorization_and_execution(bot_with_cogs: MargaretB
     await cog.process.callback(cog, inter_proc)
     proc_embed = inter_proc.followup.send.call_args.kwargs["embed"]
     field_names = {f.name for f in proc_embed.fields}
-    assert {"Latency / Ping", "Memory (RAM)", "CPU & Async Runtime", "Uptime & Environment"} <= field_names
+    assert {"Latency", "Memory", "CPU & Runtime", "Uptime & Environment"} <= field_names
     assert inter_proc.followup.send.call_args.kwargs["ephemeral"] is True
 
     # /dev db (recent_users + user view)
@@ -229,7 +233,7 @@ async def test_user_install_contexts_for_cigarettes_commands(bot_with_cogs: Marg
     inter_no_guild_obj.guild = None
     await cog.leaderboard.callback(cog, inter_no_guild_obj, scope="server")
     embed_none = inter_no_guild_obj.response.send_message.call_args.kwargs["embed"]
-    assert embed_none.title == "🚬 Cigarette Leaderboard — This Server"
+    assert embed_none.title == "🚬 Leaderboard · This Server"
     assert f"<@{alice.id}>" in (embed_none.description or "")
     assert f"<@{bob.id}>" not in (embed_none.description or "")
 
@@ -237,7 +241,7 @@ async def test_user_install_contexts_for_cigarettes_commands(bot_with_cogs: Marg
     inter_unavailable_guild = _make_interaction(alice, guild_id=8881, guild_name="")
     await cog.leaderboard.callback(cog, inter_unavailable_guild, scope="server")
     embed_empty = inter_unavailable_guild.response.send_message.call_args.kwargs["embed"]
-    assert embed_empty.title == "🚬 Cigarette Leaderboard — This Server"
+    assert embed_empty.title == "🚬 Leaderboard · This Server"
     assert f"<@{alice.id}>" in (embed_empty.description or "")
     assert f"<@{bob.id}>" not in (embed_empty.description or "")
 
@@ -245,7 +249,7 @@ async def test_user_install_contexts_for_cigarettes_commands(bot_with_cogs: Marg
     inter_dm = _make_interaction(alice, guild_id=None)
     await cog.leaderboard.callback(cog, inter_dm, scope="server")
     embed_dm = inter_dm.response.send_message.call_args.kwargs["embed"]
-    assert embed_dm.title == "🚬 Cigarette Leaderboard — Global (DMs)"
+    assert embed_dm.title == "🚬 Leaderboard · Global (DMs)"
     assert f"<@{alice.id}>" in (embed_dm.description or "")
     assert f"<@{bob.id}>" in (embed_dm.description or "")
 

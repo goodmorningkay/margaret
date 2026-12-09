@@ -37,7 +37,7 @@ async def test_pick_smoke_switch_and_reset_flow(repo: Repository) -> None:
     assert s2.lifetime_smoked == 2
     assert s2.pack_smoked_count == 2
 
-    # Switch pack — smoked count is preserved
+    # Switch pack: smoked count is preserved
     switched = await repo.set_selected_pack(user_id, "seven_stars", guild_id=500)
     assert switched.selected_pack == "seven_stars"
     assert switched.smoked_count == 2

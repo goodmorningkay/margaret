@@ -52,7 +52,7 @@ class PackSelectView(discord.ui.View):
         packs: tuple[Pack, ...],
         current_pack_id: str | None,
         on_select: PackSelectedCallback,
-        placeholder: str = "Choose a cigarette pack...",
+        placeholder: str = "Select a pack...",
         timeout: float = 120.0,
     ) -> None:
         super().__init__(timeout=timeout)
@@ -120,7 +120,7 @@ class PackSelectView(discord.ui.View):
         pack = self._by_id.get(pack_id)
         if pack is None:
             await interaction.response.send_message(
-                "That pack is no longer available. Please run `/cigarettes pick` again.",
+                "That pack is no longer available. Run `/cigarettes pick` again.",
                 ephemeral=True,
             )
             return
@@ -158,7 +158,7 @@ class SmokeNowView(discord.ui.View):
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id != self.author_id:
             await interaction.response.send_message(
-                "Run `/cigarettes smoke` to light up your own cigarette!",
+                "Run `/cigarettes smoke` to light your own.",
                 ephemeral=True,
             )
             return False

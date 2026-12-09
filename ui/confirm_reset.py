@@ -38,7 +38,7 @@ class ConfirmResetView(discord.ui.View):
             if isinstance(item, discord.ui.Button):
                 item.disabled = True
 
-    @discord.ui.button(label="Reset My Lungs", style=discord.ButtonStyle.danger, emoji="🫁")
+    @discord.ui.button(label="Reset", style=discord.ButtonStyle.danger)
     async def confirm_button(
         self,
         interaction: discord.Interaction,
@@ -57,8 +57,7 @@ class ConfirmResetView(discord.ui.View):
         self._disable_all()
         self.stop()
         embed = discord.Embed(
-            title="Reset Cancelled",
-            description="Your cigarette count was left untouched.",
+            description="Reset cancelled.",
             color=COLOR_SMOKE,
         )
         await interaction.response.edit_message(embed=embed, view=self)

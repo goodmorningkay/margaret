@@ -7,7 +7,7 @@ A lightweight Discord bot built with Python and `discord.py`, inspired by Sora's
 ## Features
 
 ### Cigarette Commands (`/cigarettes`)
-Works in servers, DMs, and group DMs — both when added to a server and when installed directly to a user's Discord profile.
+Works in servers, DMs, and group DMs, whether added to a server or installed to a user's Discord profile.
 
 - **`/cigarettes smoke`** - Lights up your currently chosen cigarette (+1, globally tracked, 7.5s cooldown).
 - **`/cigarettes pick [pack]`** - Pick or switch your active cigarette pack.
@@ -77,7 +77,7 @@ All available packs live in [`data/packs.json`](data/packs.json). Each entry fol
   "name": "Marlboro Red",
   "origin": "🇺🇸 USA",
   "style": "Full Flavor",
-  "tagline": "Bold, unmistakable classic full-bodied tobacco."
+  "tagline": "Strong, full-flavor American blend."
 }
 ```
 

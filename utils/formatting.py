@@ -15,34 +15,33 @@ COLOR_DANGER = discord.Color.from_rgb(224, 82, 82)   # Reset / warning red
 COLOR_DEV = discord.Color.from_rgb(99, 102, 241)     # Developer panel indigo
 
 CIGARETTES_PER_PACK = 20
-CIGARETTES_PER_CARTON = 200
 
 _STYLE_LINES: dict[str, tuple[str, ...]] = {
     "menthol": (
-        "You flick the lighter and take an icy, crisp pull off a **{pack}**.",
-        "Cool menthol smoke curls into the air from your **{pack}**.",
-        "You light up a **{pack}** — sharp, cold, and unmistakably menthol.",
+        "You flick the lighter and take a cold pull off a **{pack}**.",
+        "You light a **{pack}** and take a cool menthol drag.",
+        "You tap out a **{pack}** and light up a menthol.",
     ),
     "unfiltered": (
-        "You strike a match and take a heavy, unfiltered drag of **{pack}**.",
-        "No filter, straight tobacco — you light up a **{pack}**.",
-        "You tap down a **{pack}**, spark it up, and exhale a thick cloud.",
+        "You strike a match and take an unfiltered drag of **{pack}**.",
+        "You light up a **{pack}**, straight tobacco with no filter.",
+        "You tap a **{pack}** on the box, light it, and exhale a thick cloud.",
     ),
     "light": (
-        "You light a **{pack}** and take a smooth, mellow draw.",
-        "Easygoing and clean — you puff away on a **{pack}**.",
-        "You spark up a **{pack}** and watch a thin ribbon of smoke drift upward.",
+        "You light a **{pack}** and take a mild draw.",
+        "You step out with a **{pack}** and take an easy drag.",
+        "You light up a **{pack}** for a light smoke.",
     ),
     "charcoal": (
-        "You light up a **{pack}** — velvety, rich draw through the charcoal filter.",
-        "A smooth Japanese cloud rises as you light a **{pack}**.",
-        "You spark a **{pack}** and enjoy a crisp, full-bodied pull.",
+        "You light up a **{pack}** and take a smooth drag through the charcoal filter.",
+        "You tap a **{pack}** out of the box and light it up.",
+        "You flick your lighter and take a clean pull off a **{pack}**.",
     ),
     "default": (
-        "You spark up a **{pack}** and take a slow, steady drag.",
+        "You light a **{pack}** and take a slow drag.",
         "You tap one out of the box and light up a **{pack}**.",
-        "A warm ember glows at the tip of your **{pack}**.",
-        "You step out for a quick smoke with a **{pack}**.",
+        "You step outside and light up a **{pack}**.",
+        "You spark a **{pack}** and take a quick smoke break.",
     ),
 }
 
@@ -61,29 +60,6 @@ def pick_smoke_line(pack: Pack) -> str:
     else:
         pool = _STYLE_LINES["default"]
     return random.choice(pool).format(pack=pack.name)
-
-
-def milestone_note(smoked_count: int) -> str | None:
-    """Return a short milestone callout for notable counts, if any."""
-    if smoked_count == 1:
-        return "First cigarette lit — welcome to the ashtray."
-    if smoked_count == 69:
-        return "Nice."
-    if smoked_count == 100:
-        return "Milestone: 100 cigarettes smoked (5 full packs)!"
-    if smoked_count == 420:
-        return "420 cigarettes down. Impressive commitment."
-    if smoked_count == 1000:
-        return "Milestone: 1,000 cigarettes smoked (5 full cartons)!"
-    if smoked_count % CIGARETTES_PER_CARTON == 0:
-        cartons = smoked_count // CIGARETTES_PER_CARTON
-        plural = "carton" if cartons == 1 else "cartons"
-        return f"That's **{cartons} {plural}** smoked ({smoked_count:,} cigarettes)."
-    if smoked_count % CIGARETTES_PER_PACK == 0:
-        packs = smoked_count // CIGARETTES_PER_PACK
-        plural = "pack" if packs == 1 else "packs"
-        return f"Empty box! That's **{packs} full {plural}** down."
-    return None
 
 
 def format_packs_equivalent(count: int) -> str:

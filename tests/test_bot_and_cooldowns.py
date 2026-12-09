@@ -7,7 +7,7 @@ import discord
 from bot import MargaretBot
 from cogs.cigarettes import SmokeCooldownTracker
 from config import PROJECT_ROOT, Settings
-from utils.formatting import format_bytes, format_duration, format_packs_equivalent, milestone_note
+from utils.formatting import format_bytes, format_duration, format_packs_equivalent
 
 
 def test_smoke_cooldown_tracker_7_5_seconds() -> None:
@@ -41,11 +41,6 @@ def test_formatting_helpers() -> None:
 
     assert format_bytes(512) == "512 B"
     assert format_bytes(2048) == "2.00 KB"
-
-    assert milestone_note(1) is not None
-    assert milestone_note(20) is not None
-    assert milestone_note(200) is not None
-    assert milestone_note(7) is None
 
 
 async def test_dev_commands_scope_with_and_without_dev_guild() -> None:

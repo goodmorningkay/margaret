@@ -19,7 +19,6 @@ from utils.formatting import (
     COLOR_SUCCESS,
     discord_timestamp,
     format_packs_equivalent,
-    milestone_note,
     pick_smoke_line,
     rank_badge,
 )
@@ -103,30 +102,14 @@ class CigarettesCog(
         self,
         user: discord.abc.User,
         pack: Pack,
-        smoked_count: int,
     ) -> discord.Embed:
-        lines = [pick_smoke_line(pack)]
-        milestone = milestone_note(smoked_count)
-        if milestone:
-            lines.append(f"\n✨ *{milestone}*")
-
         embed = discord.Embed(
-            description="\n".join(lines),
+            description=pick_smoke_line(pack),
             color=COLOR_EMBER,
         )
         embed.set_author(
             name=f"🚬 {user.display_name} lit up a {pack.name}",
             icon_url=user.display_avatar.url,
-        )
-        embed.add_field(
-            name="Cigarettes Smoked",
-            value=f"**{smoked_count:,}** ({format_packs_equivalent(smoked_count)})",
-            inline=True,
-        )
-        embed.add_field(
-            name="Pack",
-            value=f"{pack.name}\n{pack.origin} · {pack.style}",
-            inline=True,
         )
         return embed
 
@@ -141,7 +124,7 @@ class CigarettesCog(
         user_id = interaction.user.id
         remaining = self.cooldowns.remaining(user_id)
         if remaining > 0:
-            msg = f"Slow down — wait **{remaining:.1f}s** before lighting another cigarette."
+            msg = f"Wait **{remaining:.1f}s** before smoking again."
             if interaction.response.is_done():
                 await interaction.followup.send(msg, ephemeral=ephemeral_on_cooldown)
             else:
@@ -152,7 +135,7 @@ class CigarettesCog(
 
         self.cooldowns.mark_used(user_id)
         try:
-            result = await self.bot.repo.record_smoke(
+            await self.bot.repo.record_smoke(
                 user_id,
                 pack.id,
                 guild_id=interaction.guild_id,
@@ -161,7 +144,7 @@ class CigarettesCog(
             self.cooldowns.reset(user_id)
             raise
 
-        embed = self._build_smoke_embed(interaction.user, pack, result.smoked_count)
+        embed = self._build_smoke_embed(interaction.user, pack)
         if interaction.response.is_done():
             await interaction.followup.send(embed=embed, ephemeral=False)
         else:
@@ -171,24 +154,13 @@ class CigarettesCog(
     def _build_pack_chosen_embed(
         self, pack: Pack, *, smoked_count: int, prompt_smoke: bool = False
     ) -> discord.Embed:
-        desc = (
-            f"You picked **{pack.name}** ({pack.origin} · {pack.style}).\n"
-            f"*{pack.tagline}*"
-        )
-        if prompt_smoke:
-            desc += "\n\nClick the button below or run `/cigarettes smoke` to light one up."
-        else:
-            desc += "\n\nRun `/cigarettes smoke` whenever you're ready to light up."
-
         embed = discord.Embed(
             title="🚬 Pack Selected",
-            description=desc,
+            description=f"**{pack.name}** ({pack.origin} · {pack.style})",
             color=COLOR_SUCCESS,
         )
-        if smoked_count > 0:
-            embed.set_footer(
-                text=f"Your smoked count ({smoked_count:,}) was kept intact."
-            )
+        if smoked_count == 0 and not prompt_smoke:
+            embed.set_footer(text="Run /cigarettes smoke to light one.")
         return embed
 
     # ------------------------------------------------------------------ #
@@ -197,7 +169,7 @@ class CigarettesCog(
 
     @app_commands.command(
         name="smoke",
-        description="Smoke a cigarette from your chosen pack.",
+        description="Smoke a cigarette.",
     )
     async def smoke(self, interaction: discord.Interaction) -> None:
         await self._track("cigarettes smoke", interaction)
@@ -206,16 +178,11 @@ class CigarettesCog(
 
         if selected_pack is None:
             is_retired = bool(profile and profile.selected_pack)
-            title = (
-                "Your Previous Pack Was Retired"
-                if is_retired
-                else "Choose a Pack First"
-            )
+            title = "Pack Retired" if is_retired else "Pick a Pack"
             description = (
-                f"Your previous pack (`{profile.selected_pack}`) is no longer on the menu. "
-                "Pick a new pack below to keep smoking — your count is safe!"
+                f"`{profile.selected_pack}` is no longer available."
                 if is_retired and profile is not None
-                else "You haven't picked a cigarette pack yet! Choose one from the menu below (or use `/cigarettes pick`)."
+                else "You don't have a pack selected yet."
             )
             embed = discord.Embed(
                 title=f"🚬 {title}",
@@ -255,7 +222,7 @@ class CigarettesCog(
                 packs=self.bot.packs.all_packs(),
                 current_pack_id=None,
                 on_select=_on_pack_selected,
-                placeholder="Pick your cigarette pack...",
+                placeholder="Select a pack...",
             )
             await interaction.response.send_message(
                 embed=embed, view=picker_view, ephemeral=True
@@ -283,9 +250,9 @@ class CigarettesCog(
 
     @app_commands.command(
         name="pick",
-        description="Choose which pack of cigarettes you want to smoke.",
+        description="Choose your cigarette pack.",
     )
-    @app_commands.describe(pack="Optional pack name to select immediately (leave blank for a menu).")
+    @app_commands.describe(pack="Pack to select, or leave blank for a menu.")
     @app_commands.autocomplete(pack=pack_autocomplete)
     async def pick(
         self, interaction: discord.Interaction, pack: str | None = None
@@ -298,8 +265,7 @@ class CigarettesCog(
             resolved = self.bot.packs.resolve(pack)
             if resolved is None:
                 await interaction.response.send_message(
-                    f"I couldn't find a pack matching **{pack}**. "
-                    "Use `/cigarettes packs` to browse available packs or pick from autocomplete.",
+                    f"No pack matching **{pack}**. Run `/cigarettes packs` to see the list.",
                     ephemeral=True,
                 )
                 return
@@ -317,11 +283,8 @@ class CigarettesCog(
 
         current_label = self.bot.packs.display_name(current_pack_id)
         embed = discord.Embed(
-            title="🚬 Pick Your Pack",
-            description=(
-                f"Currently selected: **{current_label}**\n"
-                "Choose a pack from the dropdown below."
-            ),
+            title="🚬 Pick a Pack",
+            description=f"Current pack: **{current_label}**" if current_pack_id else None,
             color=COLOR_EMBER,
         )
 
@@ -355,7 +318,7 @@ class CigarettesCog(
 
     @app_commands.command(
         name="packs",
-        description="View the list of cigarette packs you can choose from.",
+        description="List available cigarette packs.",
     )
     async def packs(self, interaction: discord.Interaction) -> None:
         await self._track("cigarettes packs", interaction)
@@ -373,19 +336,16 @@ class CigarettesCog(
                 marker = " ★ *Selected*" if pack.id == current_pack_id else ""
                 lines.append(
                     f"**{idx}. {pack.name}**{marker}\n"
-                    f"{pack.origin} · *{pack.style}* — {pack.tagline}"
+                    f"{pack.origin} · *{pack.style}* · {pack.tagline}"
                 )
 
             embed = discord.Embed(
-                title="🚬 Available Cigarette Packs",
+                title="🚬 Cigarette Packs",
                 description="\n\n".join(lines),
                 color=COLOR_EMBER,
             )
             embed.set_footer(
-                text=(
-                    f"{len(all_packs)} packs available • "
-                    f"Page {page_idx + 1}/{total_pages} • Use /cigarettes pick to select one"
-                )
+                text=f"{len(all_packs)} packs • /cigarettes pick to select"
             )
             return embed
 
@@ -408,9 +368,9 @@ class CigarettesCog(
 
     @app_commands.command(
         name="smoked",
-        description="Check how many cigarettes you or another user has smoked.",
+        description="Check how many cigarettes someone has smoked.",
     )
-    @app_commands.describe(user="User to check (defaults to yourself).")
+    @app_commands.describe(user="User to check.")
     async def smoked(
         self, interaction: discord.Interaction, user: discord.User | None = None
     ) -> None:
@@ -427,17 +387,15 @@ class CigarettesCog(
 
         if profile is None:
             embed = discord.Embed(
-                description=(
-                    f"**{target.display_name}** hasn't smoked a single cigarette yet. "
-                    "Sparkling clean lungs!"
-                ),
+                description="Hasn't smoked yet.",
                 color=COLOR_SMOKE,
             )
             embed.set_author(
-                name=f"{target.display_name}'s Smoking Stats",
+                name=target.display_name,
                 icon_url=target.display_avatar.url,
             )
-            embed.set_footer(text="Run /cigarettes pick to grab a pack.")
+            if target.id == interaction.user.id:
+                embed.set_footer(text="Run /cigarettes pick to choose a pack.")
             await interaction.response.send_message(embed=embed)
             return
 
@@ -445,66 +403,67 @@ class CigarettesCog(
         favorite = await self.bot.repo.get_favorite_pack(target.id)
 
         active_pack_obj = self.bot.packs.get(profile.selected_pack)
-        if active_pack_obj is not None:
-            pack_value = f"**{active_pack_obj.name}**\n{active_pack_obj.origin} · {active_pack_obj.style}"
-        else:
-            pack_value = self.bot.packs.display_name(profile.selected_pack)
-
-        rank_value = (
-            f"{rank_badge(rank)} of **{total_ranked:,}**"
-            if rank is not None
-            else "Unranked"
+        pack_value = (
+            active_pack_obj.name
+            if active_pack_obj is not None
+            else self.bot.packs.display_name(profile.selected_pack)
         )
 
         embed = discord.Embed(
             color=COLOR_EMBER if profile.smoked_count > 0 else COLOR_SMOKE,
         )
         embed.set_author(
-            name=f"{target.display_name}'s Smoking Stats",
+            name=target.display_name,
             icon_url=target.display_avatar.url,
         )
         embed.add_field(
-            name="Cigarettes Smoked",
-            value=(
-                f"**{profile.smoked_count:,}**\n"
-                f"({format_packs_equivalent(profile.smoked_count)})"
-            ),
+            name="Smoked",
+            value=f"**{profile.smoked_count:,}** ({format_packs_equivalent(profile.smoked_count)})",
             inline=True,
         )
+        if rank is not None:
+            embed.add_field(
+                name="Rank",
+                value=f"{rank_badge(rank)} of **{total_ranked:,}**",
+                inline=True,
+            )
         embed.add_field(
-            name="Global Rank",
-            value=rank_value,
-            inline=True,
-        )
-        embed.add_field(
-            name="Current Pack",
+            name="Pack",
             value=pack_value,
             inline=True,
         )
 
         if favorite is not None:
             fav_id, fav_count = favorite
+            if fav_id != profile.selected_pack or fav_count != profile.smoked_count:
+                embed.add_field(
+                    name="Favorite Pack",
+                    value=f"{self.bot.packs.display_name(fav_id)} ({fav_count:,})",
+                    inline=True,
+                )
+
+        if profile.last_smoked_at is not None:
             embed.add_field(
-                name="Favorite Pack",
-                value=f"{self.bot.packs.display_name(fav_id)} ({fav_count:,})",
+                name="Last Smoked",
+                value=discord_timestamp(profile.last_smoked_at, style="R"),
                 inline=True,
             )
-
-        embed.add_field(
-            name="Last Smoked",
-            value=discord_timestamp(profile.last_smoked_at, style="R"),
-            inline=True,
-        )
 
         if profile.reset_count > 0:
+            reset_word = "reset" if profile.reset_count == 1 else "resets"
             embed.add_field(
-                name="Lifetime / Resets",
-                value=f"{profile.lifetime_smoked:,} total • {profile.reset_count:,} reset(s)",
+                name="Lifetime",
+                value=f"{profile.lifetime_smoked:,} ({profile.reset_count:,} {reset_word})",
                 inline=True,
             )
 
-        if profile.smoked_count == 0:
-            embed.set_footer(text="Fresh lungs! Run /cigarettes smoke to light up.")
+        if profile.smoked_count == 0 and target.id == interaction.user.id:
+            next_step = (
+                "Run /cigarettes smoke to light one."
+                if profile.selected_pack is not None
+                else "Run /cigarettes pick to choose a pack."
+            )
+            embed.set_footer(text=next_step)
 
         await interaction.response.send_message(embed=embed)
 
@@ -514,9 +473,9 @@ class CigarettesCog(
 
     @app_commands.command(
         name="leaderboard",
-        description="See the leaderboard of how many cigarettes everyone has smoked.",
+        description="View the cigarette leaderboard.",
     )
-    @app_commands.describe(scope="Show global rankings (default) or only smokers from this server.")
+    @app_commands.describe(scope="Global or this server.")
     async def leaderboard(
         self,
         interaction: discord.Interaction,
@@ -542,10 +501,8 @@ class CigarettesCog(
 
         if total_ranked == 0:
             embed = discord.Embed(
-                title=f"🚬 Cigarette Leaderboard — {scope_label}",
-                description=(
-                    "Nobody has lit up yet! Run `/cigarettes smoke` to claim the **#1** spot."
-                ),
+                title=f"🚬 Leaderboard · {scope_label}",
+                description="No one has smoked yet. Run `/cigarettes smoke` to start.",
                 color=COLOR_SMOKE,
             )
             await interaction.response.send_message(embed=embed)
@@ -557,22 +514,24 @@ class CigarettesCog(
         )
         total_pages = max(1, math.ceil(total_ranked / LEADERBOARD_PER_PAGE))
 
+        smokers_word = "smoker" if total_ranked == 1 else "smokers"
         if caller_rank is not None and caller_profile is not None:
-            caller_footer = (
-                f"Your rank: #{caller_rank} • {caller_profile.smoked_count:,} smoked"
+            footer_text = (
+                f"Your rank: #{caller_rank} ({caller_profile.smoked_count:,}) • "
+                f"{total_ranked:,} {smokers_word}"
             )
         else:
-            caller_footer = "You're not ranked yet — run /cigarettes smoke!"
+            footer_text = f"{total_ranked:,} {smokers_word}"
 
         def _format_entries(page_entries: list) -> str:
             if not page_entries:
-                return "*No smokers on this page.*"
+                return "No entries."
             lines: list[str] = []
             for entry in page_entries:
                 pack_name = self.bot.packs.display_name(entry.selected_pack)
                 you_tag = " *(you)*" if entry.user_id == interaction.user.id else ""
                 lines.append(
-                    f"{rank_badge(entry.rank)} <@{entry.user_id}>{you_tag} — "
+                    f"{rank_badge(entry.rank)} <@{entry.user_id}>{you_tag}: "
                     f"**{entry.smoked_count:,}** smoked · *{pack_name}*"
                 )
             return "\n".join(lines)
@@ -590,13 +549,11 @@ class CigarettesCog(
                 )[0]
             )
             embed = discord.Embed(
-                title=f"🚬 Cigarette Leaderboard — {scope_label}",
+                title=f"🚬 Leaderboard · {scope_label}",
                 description=_format_entries(page_entries),
                 color=COLOR_EMBER,
             )
-            embed.set_footer(
-                text=f"{caller_footer} • Page {page_idx + 1}/{total_pages} ({total_ranked:,} smokers)"
-            )
+            embed.set_footer(text=footer_text)
             return embed
 
         first_embed = await _render_page(0)
@@ -624,7 +581,7 @@ class CigarettesCog(
 
     @app_commands.command(
         name="reset",
-        description="Reset your lungs (set your cigarettes smoked count back to 0).",
+        description="Reset your smoked count to 0.",
     )
     async def reset(self, interaction: discord.Interaction) -> None:
         await self._track("cigarettes reset", interaction)
@@ -632,18 +589,14 @@ class CigarettesCog(
 
         if profile is None or profile.smoked_count == 0:
             await interaction.response.send_message(
-                "🫁 Your lungs are already spotless (**0** cigarettes smoked).",
+                "Your smoked count is already **0**.",
                 ephemeral=True,
             )
             return
 
         embed = discord.Embed(
-            title="🫁 Reset Your Lungs?",
-            description=(
-                f"This will set your current cigarettes smoked count from "
-                f"**{profile.smoked_count:,}** back to **0**.\n"
-                "Your chosen cigarette pack will remain unchanged."
-            ),
+            title="Reset smoked count?",
+            description=f"This resets your count from **{profile.smoked_count:,}** to **0**.",
             color=COLOR_DANGER,
         )
 
@@ -651,17 +604,12 @@ class CigarettesCog(
             res = await self.bot.repo.reset_lungs(btn_interaction.user.id)
             if res.was_reset:
                 done_embed = discord.Embed(
-                    title="🫁 Lungs Reset",
-                    description=(
-                        f"Fresh start! Your smoked count has been reset from "
-                        f"**{res.previous_count:,}** to **0**."
-                    ),
+                    description=f"Smoked count reset from **{res.previous_count:,}** to **0**.",
                     color=COLOR_SUCCESS,
                 )
             else:
                 done_embed = discord.Embed(
-                    title="🫁 Already Spotless",
-                    description="Your smoked count was already **0**.",
+                    description="Your smoked count is already **0**.",
                     color=COLOR_SMOKE,
                 )
             await btn_interaction.response.edit_message(embed=done_embed, view=None)

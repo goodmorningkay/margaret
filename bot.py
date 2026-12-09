@@ -150,7 +150,7 @@ class MargaretBot(commands.Bot):
             return
 
         if isinstance(error, app_commands.CommandOnCooldown):
-            msg = f"Slow down — try again in **{error.retry_after:.1f}s**."
+            msg = f"Try again in **{error.retry_after:.1f}s**."
             if interaction.response.is_done():
                 await interaction.followup.send(msg, ephemeral=True)
             else:
@@ -164,7 +164,7 @@ class MargaretBot(commands.Bot):
             interaction.guild_id,
             exc_info=error,
         )
-        fallback = "Something went wrong while running that command. Please try again."
+        fallback = "Something went wrong. Try again."
         try:
             if interaction.response.is_done():
                 await interaction.followup.send(fallback, ephemeral=True)

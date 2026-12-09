@@ -32,14 +32,14 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 GUILDS_PER_PAGE = 10
-MAX_DISCORD_UPLOAD_BYTES = 7_500_000  # Safely under Discord's 8–10MB default limit
+MAX_DISCORD_UPLOAD_BYTES = 7_500_000  # Safely under Discord's 8-10MB default limit
 
 
 @app_commands.default_permissions(administrator=True)
 class DevCog(
     commands.GroupCog,
     group_name="dev",
-    group_description="Developer-only bot overview, process metrics, and database tools.",
+    group_description="Bot stats, process metrics, and database tools.",
 ):
     """Private developer commands for inspecting and operating Margaret."""
 
@@ -51,18 +51,18 @@ class DevCog(
         if await self.bot.is_developer(interaction.user):
             return True
         await interaction.response.send_message(
-            "This command is restricted to Margaret's developer.",
+            "This command is restricted to developers.",
             ephemeral=True,
         )
         return False
 
     # ------------------------------------------------------------------ #
-    # /dev overview — Bot & Database Overview
+    # /dev overview: Bot & Database Overview
     # ------------------------------------------------------------------ #
 
     @app_commands.command(
         name="overview",
-        description="View bot reach, total user counts, database entries, and smoking aggregates.",
+        description="Bot, user, and database overview.",
     )
     async def overview(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
@@ -73,63 +73,63 @@ class DevCog(
         unique_cached_users = len(self.bot.users)
 
         embed = discord.Embed(
-            title="🛠️ Margaret — Bot & Database Overview",
+            title="Bot & Database Overview",
             color=COLOR_DEV,
             timestamp=datetime.now(UTC),
         )
 
         embed.add_field(
-            name="Discord Reach",
+            name="Discord",
             value=(
                 f"Guilds: **{guild_count:,}**\n"
-                f"Server Members (sum): **{member_reach:,}**\n"
-                f"Cached Users: **{unique_cached_users:,}**\n"
-                f"Loaded Packs: **{len(self.bot.packs):,}**"
+                f"Members: **{member_reach:,}**\n"
+                f"Cached users: **{unique_cached_users:,}**\n"
+                f"Packs: **{len(self.bot.packs):,}**"
             ),
             inline=True,
         )
 
         embed.add_field(
-            name="Margaret Users (DB)",
+            name="Users",
             value=(
-                f"Total Users: **{db.table_counts.users:,}**\n"
-                f"With Pack Chosen: **{db.users_with_pack:,}**\n"
-                f"Active Smokers (>0): **{db.active_smokers:,}**\n"
-                f"Active 24h / 7d: **{db.active_24h:,}** / **{db.active_7d:,}**"
+                f"Total: **{db.table_counts.users:,}**\n"
+                f"With pack: **{db.users_with_pack:,}**\n"
+                f"Active (>0): **{db.active_smokers:,}**\n"
+                f"24h / 7d: **{db.active_24h:,}** / **{db.active_7d:,}**"
             ),
             inline=True,
         )
 
         embed.add_field(
-            name="Cigarette Totals",
+            name="Cigarettes",
             value=(
-                f"Current Smoked: **{db.total_current_smoked:,}**\n"
-                f"Lifetime Smoked: **{db.total_lifetime_smoked:,}**\n"
-                f"Lung Resets: **{db.total_resets:,}**\n"
-                f"Tracked Commands: **{db.total_command_runs:,}**"
+                f"Current: **{db.total_current_smoked:,}**\n"
+                f"Lifetime: **{db.total_lifetime_smoked:,}**\n"
+                f"Resets: **{db.total_resets:,}**\n"
+                f"Command runs: **{db.total_command_runs:,}**"
             ),
             inline=True,
         )
 
         embed.add_field(
-            name="Database Storage & Row Counts",
+            name="Database",
             value=(
-                f"File Size: **{format_bytes(db.total_file_bytes)}** "
+                f"Size: **{format_bytes(db.total_file_bytes)}** "
                 f"(DB: {format_bytes(db.main_file_bytes)}, WAL: {format_bytes(db.wal_file_bytes)})\n"
-                f"Journal Mode: `{db.journal_mode}`\n"
+                f"Journal: `{db.journal_mode}`\n"
                 f"`users`: **{db.table_counts.users:,}** · "
                 f"`pack_usage`: **{db.table_counts.pack_usage:,}**\n"
                 f"`user_guilds`: **{db.table_counts.user_guilds:,}** · "
                 f"`command_stats`: **{db.table_counts.command_stats:,}**\n"
-                f"Total DB Rows: **{db.table_counts.total_rows:,}**"
+                f"Total rows: **{db.table_counts.total_rows:,}**"
             ),
             inline=False,
         )
 
         if db.top_packs:
             pack_lines = [
-                f"`{idx}.` **{self.bot.packs.display_name(p.pack_id)}** — "
-                f"{p.total_smoked:,} smoked ({p.unique_smokers:,} users)"
+                f"`{idx}.` **{self.bot.packs.display_name(p.pack_id)}**: "
+                f"{p.total_smoked:,} ({p.unique_smokers:,} {'user' if p.unique_smokers == 1 else 'users'})"
                 for idx, p in enumerate(db.top_packs[:3], start=1)
             ]
             embed.add_field(
@@ -140,7 +140,7 @@ class DevCog(
 
         if db.top_commands:
             cmd_lines = [
-                f"`/{c.command_name}` — **{c.usage_count:,}**"
+                f"`/{c.command_name}`: **{c.usage_count:,}**"
                 for c in db.top_commands[:5]
             ]
             embed.add_field(
@@ -158,12 +158,12 @@ class DevCog(
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     # ------------------------------------------------------------------ #
-    # /dev process — Process & System Overview
+    # /dev process: Process & System Overview
     # ------------------------------------------------------------------ #
 
     @app_commands.command(
         name="process",
-        description="View process metrics: RAM usage, CPU, ping/latency, uptime, and runtime info.",
+        description="Process memory, CPU, latency, and uptime.",
     )
     async def process(self, interaction: discord.Interaction) -> None:
         rest_start = time.perf_counter()
@@ -190,37 +190,37 @@ class DevCog(
         uptime_secs = (datetime.now(UTC) - self.bot.started_at).total_seconds()
 
         embed = discord.Embed(
-            title="⚙️ Margaret — Process Overview",
+            title="Process Overview",
             color=COLOR_DEV,
             timestamp=datetime.now(UTC),
         )
 
         embed.add_field(
-            name="Latency / Ping",
+            name="Latency",
             value=(
-                f"WebSocket (Gateway): **{ws_ms:.1f} ms**\n"
-                f"REST API Round-Trip: **{rest_ms:.1f} ms**\n"
-                f"SQLite `SELECT 1`: **{db_ms:.2f} ms**"
+                f"WebSocket: **{ws_ms:.1f} ms**\n"
+                f"REST: **{rest_ms:.1f} ms**\n"
+                f"SQLite: **{db_ms:.2f} ms**"
             ),
             inline=True,
         )
 
         embed.add_field(
-            name="Memory (RAM)",
+            name="Memory",
             value=(
-                f"Process RSS: **{format_bytes(mem_info.rss)}** ({proc_mem_pct:.2f}%)\n"
-                f"Process VMS: **{format_bytes(mem_info.vms)}**\n"
-                f"Host RAM: **{format_bytes(host_mem.used)}** / "
+                f"RSS: **{format_bytes(mem_info.rss)}** ({proc_mem_pct:.2f}%)\n"
+                f"VMS: **{format_bytes(mem_info.vms)}**\n"
+                f"Host: **{format_bytes(host_mem.used)}** / "
                 f"{format_bytes(host_mem.total)} ({host_mem.percent:.1f}%)"
             ),
             inline=True,
         )
 
         embed.add_field(
-            name="CPU & Async Runtime",
+            name="CPU & Runtime",
             value=(
-                f"Process CPU: **{proc_cpu:.1f}%**\n"
-                f"Host CPU: **{host_cpu:.1f}%** ({psutil.cpu_count(logical=True)} cores)\n"
+                f"Process: **{proc_cpu:.1f}%**\n"
+                f"Host: **{host_cpu:.1f}%** ({psutil.cpu_count(logical=True)} cores)\n"
                 f"Threads / Tasks / FDs: **{threads}** / **{async_tasks}** / **{open_fds}**"
             ),
             inline=True,
@@ -242,17 +242,17 @@ class DevCog(
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     # ------------------------------------------------------------------ #
-    # /dev db — Read-only Database Entries Inspector
+    # /dev db: Read-only Database Entries Inspector
     # ------------------------------------------------------------------ #
 
     @app_commands.command(
         name="db",
-        description="Inspect entries in the SQLite database (read-only).",
+        description="Read-only database inspector.",
     )
     @app_commands.describe(
-        view="Which database view to inspect.",
-        user="Target user (required when view is 'user').",
-        limit="Number of rows to show (1–20, default 10).",
+        view="View to inspect.",
+        user="Target user (for view: user).",
+        limit="Rows to show (default 10).",
     )
     async def db_inspect(
         self,
@@ -268,7 +268,7 @@ class DevCog(
         if view == "user":
             if user is None:
                 await interaction.followup.send(
-                    "Please provide the `user` parameter when using `view: user`.",
+                    "Provide a `user` when `view` is `user`.",
                     ephemeral=True,
                 )
                 return
@@ -276,25 +276,25 @@ class DevCog(
             profile = await self.bot.repo.get_user(user.id)
             if profile is None:
                 await interaction.followup.send(
-                    f"No database entry found for **{user}** (`{user.id}`).",
+                    f"No record for **{user}** (`{user.id}`).",
                     ephemeral=True,
                 )
                 return
 
             breakdown = await self.bot.repo.get_user_pack_breakdown(user.id, limit=15)
             embed = discord.Embed(
-                title=f"🗄️ DB Record — {user.display_name}",
+                title=f"DB Record: {user.display_name}",
                 color=COLOR_DEV,
             )
             embed.add_field(
-                name="Profile Row",
+                name="Profile",
                 value=(
                     f"User ID: `{profile.user_id}`\n"
-                    f"Selected Pack: `{profile.selected_pack}` "
+                    f"Pack: `{profile.selected_pack}` "
                     f"({self.bot.packs.display_name(profile.selected_pack)})\n"
-                    f"Smoked (Current / Lifetime): **{profile.smoked_count:,}** / **{profile.lifetime_smoked:,}**\n"
+                    f"Smoked (current / lifetime): **{profile.smoked_count:,}** / **{profile.lifetime_smoked:,}**\n"
                     f"Resets: **{profile.reset_count:,}**\n"
-                    f"Last Smoked: {discord_timestamp(profile.last_smoked_at, style='f')}\n"
+                    f"Last smoked: {discord_timestamp(profile.last_smoked_at, style='f')}\n"
                     f"Created: {discord_timestamp(profile.created_at, style='f')}\n"
                     f"Updated: {discord_timestamp(profile.updated_at, style='f')}"
                 ),
@@ -306,7 +306,7 @@ class DevCog(
                     for pid, cnt in breakdown
                 ]
                 embed.add_field(
-                    name="Per-Pack Breakdown (`pack_usage`)",
+                    name="Pack Usage",
                     value="\n".join(pack_lines),
                     inline=False,
                 )
@@ -320,16 +320,16 @@ class DevCog(
                 else await self.bot.repo.get_top_smokers_raw(limit=limit)
             )
             title = (
-                f"🗄️ Recent Users (top {limit})"
+                f"Recent Users ({limit})"
                 if view == "recent_users"
-                else f"🗄️ Top Smokers Raw (top {limit})"
+                else f"Top Smokers ({limit})"
             )
             if not rows:
-                desc = "*No rows in `users` yet.*"
+                desc = "No users yet."
             else:
                 lines = [
-                    f"`{idx}.` <@{r.user_id}> (`{r.user_id}`) — "
-                    f"**{r.smoked_count:,}** (life: {r.lifetime_smoked:,}, resets: {r.reset_count}) · "
+                    f"`{idx}.` <@{r.user_id}> (`{r.user_id}`): "
+                    f"**{r.smoked_count:,}** (lifetime: {r.lifetime_smoked:,}, resets: {r.reset_count}) · "
                     f"`{r.selected_pack or 'none'}` · {discord_timestamp(r.updated_at, style='R')}"
                     for idx, r in enumerate(rows, start=1)
                 ]
@@ -347,15 +347,15 @@ class DevCog(
             totals = await self.bot.repo.get_pack_totals(limit=limit)
             desc = (
                 "\n".join(
-                    f"`{idx}.` **{self.bot.packs.display_name(p.pack_id)}** (`{p.pack_id}`) — "
-                    f"**{p.total_smoked:,}** smoked across **{p.unique_smokers:,}** user(s)"
+                    f"`{idx}.` **{self.bot.packs.display_name(p.pack_id)}** (`{p.pack_id}`): "
+                    f"**{p.total_smoked:,}** ({p.unique_smokers:,} {'user' if p.unique_smokers == 1 else 'users'})"
                     for idx, p in enumerate(totals, start=1)
                 )
                 if totals
-                else "*No rows in `pack_usage` yet.*"
+                else "No pack usage yet."
             )
             embed = discord.Embed(
-                title="🗄️ Pack Usage Totals", description=desc, color=COLOR_DEV
+                title="Pack Usage", description=desc, color=COLOR_DEV
             )
             await interaction.followup.send(embed=embed, ephemeral=True)
             return
@@ -363,25 +363,25 @@ class DevCog(
         stats = await self.bot.repo.get_command_stats(limit=limit)
         desc = (
             "\n".join(
-                f"`/{s.command_name}` — **{s.usage_count:,}** runs · "
-                f"last {discord_timestamp(s.last_used_at, style='R')}"
+                f"`/{s.command_name}`: **{s.usage_count:,}** · "
+                f"{discord_timestamp(s.last_used_at, style='R')}"
                 for s in stats
             )
             if stats
-            else "*No command usage recorded yet.*"
+            else "No command usage yet."
         )
         embed = discord.Embed(
-            title="🗄️ Command Usage Stats", description=desc, color=COLOR_DEV
+            title="Command Usage", description=desc, color=COLOR_DEV
         )
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     # ------------------------------------------------------------------ #
-    # /dev guilds — Connected Servers Overview
+    # /dev guilds: Connected Servers Overview
     # ------------------------------------------------------------------ #
 
     @app_commands.command(
         name="guilds",
-        description="List all servers Margaret is currently in with member & smoker counts.",
+        description="List connected servers.",
     )
     async def guilds(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
@@ -395,7 +395,7 @@ class DevCog(
 
         if not sorted_guilds:
             await interaction.followup.send(
-                "Margaret is not currently in any servers.", ephemeral=True
+                "Not in any servers.", ephemeral=True
             )
             return
 
@@ -407,15 +407,14 @@ class DevCog(
             lines = [
                 f"`{idx}.` **{g.name}** (`{g.id}`)\n"
                 f"Members: **{g.member_count or 0:,}** · "
-                f"Margaret users seen: **{guild_smoker_counts.get(g.id, 0):,}**"
+                f"Users seen: **{guild_smoker_counts.get(g.id, 0):,}**"
                 for idx, g in enumerate(chunk, start=start + 1)
             ]
             embed = discord.Embed(
-                title=f"🌐 Connected Servers ({len(sorted_guilds):,})",
+                title=f"Connected Servers ({len(sorted_guilds):,})",
                 description="\n\n".join(lines),
                 color=COLOR_DEV,
             )
-            embed.set_footer(text=f"Page {page_idx + 1}/{total_pages}")
             return embed
 
         first_embed = await _render_page(0)
@@ -434,14 +433,14 @@ class DevCog(
         view.message = msg
 
     # ------------------------------------------------------------------ #
-    # /dev reload — Hot-reload packs.json and/or cogs
+    # /dev reload: Hot-reload packs.json and/or cogs
     # ------------------------------------------------------------------ #
 
     @app_commands.command(
         name="reload",
-        description="Hot-reload data/packs.json (and optionally bot cogs) without restarting.",
+        description="Reload packs.json or all cogs.",
     )
-    @app_commands.describe(target="Reload only packs.json (default) or packs + all cogs.")
+    @app_commands.describe(target="What to reload.")
     async def reload(
         self,
         interaction: discord.Interaction,
@@ -453,12 +452,8 @@ class DevCog(
             pack_count = self.bot.packs.reload()
         except PackCatalogError as exc:
             embed = discord.Embed(
-                title="❌ Pack Reload Failed",
-                description=(
-                    f"Could not reload `{self.bot.packs.path.name}`:\n"
-                    f"```{exc}```\n"
-                    "The previous valid pack list is still active."
-                ),
+                title="Pack Reload Failed",
+                description=f"`{self.bot.packs.path.name}`\n```{exc}```",
                 color=COLOR_DANGER,
             )
             await interaction.followup.send(embed=embed, ephemeral=True)
@@ -466,8 +461,7 @@ class DevCog(
 
         if target == "packs":
             embed = discord.Embed(
-                title="✅ Packs Reloaded",
-                description=f"Loaded **{pack_count}** packs from `{self.bot.packs.path.name}`.",
+                description=f"Reloaded **{pack_count}** packs from `{self.bot.packs.path.name}`.",
                 color=COLOR_SUCCESS,
             )
             await interaction.followup.send(embed=embed, ephemeral=True)
@@ -483,29 +477,29 @@ class DevCog(
                 log.exception("Failed to reload extension %s", ext)
                 failed.append(f"{ext}: {exc}")
 
-        lines = [f"Packs loaded: **{pack_count}**"]
+        lines = [f"Packs: **{pack_count}**"]
         if reloaded:
-            lines.append(f"Reloaded cogs: {', '.join(f'`{e}`' for e in reloaded)}")
+            lines.append(f"Cogs: {', '.join(f'`{e}`' for e in reloaded)}")
         if failed:
             lines.append("Failures:\n" + "\n".join(f"- `{f}`" for f in failed))
 
         embed = discord.Embed(
-            title="🔄 Reload Complete" if not failed else "⚠️ Reload Completed With Errors",
+            title="Reload Complete" if not failed else "Reload Failed",
             description="\n".join(lines),
             color=COLOR_SUCCESS if not failed else COLOR_DANGER,
         )
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     # ------------------------------------------------------------------ #
-    # /dev sync — Explicit Slash Command Sync
+    # /dev sync: Explicit Slash Command Sync
     # ------------------------------------------------------------------ #
 
     @app_commands.command(
         name="sync",
-        description="Sync slash commands with Discord (auto, dev guild, or global).",
+        description="Sync slash commands with Discord.",
     )
     @app_commands.describe(
-        scope="auto (dev guild if configured, else global), dev_guild (instant), or global."
+        scope="auto uses the dev guild if configured, otherwise global."
     )
     async def sync(
         self,
@@ -523,15 +517,16 @@ class DevCog(
         if resolved_scope == "dev_guild":
             if self.bot.settings.dev_guild_id is None:
                 await interaction.followup.send(
-                    "`DEV_GUILD_ID` is not configured in `.env`. Use `scope: global` instead.",
+                    "`DEV_GUILD_ID` is not set. Use `scope: global`.",
                     ephemeral=True,
                 )
                 return
             guild_obj = discord.Object(id=self.bot.settings.dev_guild_id)
             synced = await self.bot.tree.sync(guild=guild_obj)
-            names = ", ".join(f"`/{c.name}`" for c in synced) or "*(none)*"
+            names = ", ".join(f"`/{c.name}`" for c in synced) or "none"
+            group_word = "group" if len(synced) == 1 else "groups"
             await interaction.followup.send(
-                f"Synced **{len(synced)}** command group(s) to dev guild "
+                f"Synced **{len(synced)}** {group_word} to dev guild "
                 f"`{self.bot.settings.dev_guild_id}`: {names}",
                 ephemeral=True,
             )
@@ -550,17 +545,17 @@ class DevCog(
                 f"({', '.join(f'`/{c.name}`' for c in dev_synced) or 'none'})"
             )
         await interaction.followup.send(
-            "Slash command sync complete:\n" + "\n".join(f"• {p}" for p in parts),
+            "Synced:\n" + "\n".join(f"• {p}" for p in parts),
             ephemeral=True,
         )
 
     # ------------------------------------------------------------------ #
-    # /dev backup — Safe Online SQLite Backup
+    # /dev backup: Safe Online SQLite Backup
     # ------------------------------------------------------------------ #
 
     @app_commands.command(
         name="backup",
-        description="Create a consistent SQLite snapshot and receive it privately.",
+        description="Download a SQLite database backup.",
     )
     async def backup(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
@@ -577,10 +572,7 @@ class DevCog(
                 discord_file = discord.File(tmp_path, filename=filename)
                 try:
                     await interaction.followup.send(
-                        content=(
-                            f"Snapshot created (`{format_bytes(size_bytes)}`). "
-                            "Keep this file safe — it contains Margaret's full SQLite database."
-                        ),
+                        content=f"Backup created (`{format_bytes(size_bytes)}`).",
                         file=discord_file,
                         ephemeral=True,
                     )
@@ -597,9 +589,8 @@ class DevCog(
         disk_path = await self.bot.repo.create_backup(disk_dir / filename)
         await interaction.followup.send(
             content=(
-                f"Database snapshot is too large to upload directly "
-                f"(`{format_bytes(disk_path.stat().st_size)}`).\n"
-                f"Saved on disk at: `{disk_path}`"
+                f"Too large to upload (`{format_bytes(disk_path.stat().st_size)}`). "
+                f"Saved to `{disk_path}`."
             ),
             ephemeral=True,
         )

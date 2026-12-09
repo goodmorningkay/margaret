@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "margaret"
 version = "0.1.0"
-description = "Margaret — a Discord bot for smoking cigarettes, tracking packs, and competing on the leaderboard."
+description = "Discord bot for smoking cigarettes, tracking packs, and leaderboards."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
