@@ -1,0 +1,86 @@
+[
+  {
+    "id": "chunghwa",
+    "name": "Chunghwa",
+    "origin": "🇨🇳 China",
+    "style": "Full Flavor",
+    "tagline": "Plum-hinted Virginia blend in iconic red and gold."
+  },
+  {
+    "id": "marlboro_gold",
+    "name": "Marlboro Gold",
+    "origin": "🇺🇸 USA",
+    "style": "Smooth / Light",
+    "tagline": "Mellow, balanced draw in the classic white-and-gold pack."
+  },
+  {
+    "id": "marlboro_red",
+    "name": "Marlboro Red",
+    "origin": "🇺🇸 USA",
+    "style": "Full Flavor",
+    "tagline": "Bold, unmistakable classic full-bodied tobacco."
+  },
+  {
+    "id": "newport_menthol",
+    "name": "Newport Menthol",
+    "origin": "🇺🇸 USA",
+    "style": "Menthol",
+    "tagline": "Sharp, icy menthol kick with a full-flavor finish."
+  },
+  {
+    "id": "camel_unfiltered",
+    "name": "Camel Unfiltered",
+    "origin": "🇺🇸 USA",
+    "style": "Unfiltered",
+    "tagline": "Raw Turkish and domestic blend—no filter, no compromises."
+  },
+  {
+    "id": "mayfair_blue",
+    "name": "Mayfair Blue",
+    "origin": "🇬🇧 UK",
+    "style": "Smooth Blue",
+    "tagline": "Easygoing British everyday smooth smoke."
+  },
+  {
+    "id": "seven_stars",
+    "name": "Seven Stars",
+    "origin": "🇯🇵 Japan",
+    "style": "Charcoal Filter",
+    "tagline": "Rich, velvety Japanese blend through a crisp charcoal filter."
+  },
+  {
+    "id": "lucky_strike_red",
+    "name": "Lucky Strike Original Red",
+    "origin": "🇺🇸 USA",
+    "style": "Toasted Full Flavor",
+    "tagline": "It's toasted—warm, nutty aroma with a punchy draw."
+  },
+  {
+    "id": "american_spirit_blue",
+    "name": "American Spirit Blue",
+    "origin": "🇺🇸 USA",
+    "style": "Additive-Free Full",
+    "tagline": "Tightly packed, slow-burning natural Virginia tobacco."
+  },
+  {
+    "id": "parliament_lights",
+    "name": "Parliament Lights",
+    "origin": "🇺🇸 USA",
+    "style": "Recessed Filter Light",
+    "tagline": "Crisp, airy draw with the signature recessed filter."
+  },
+  {
+    "id": "peace",
+    "name": "Peace",
+    "origin": "🇯🇵 Japan",
+    "style": "Rich Virginia Blend",
+    "tagline": "Fragrant, sweet vanilla-kissed Japanese Virginia classic."
+  },
+  {
+    "id": "benson_hedges_gold",
+    "name": "Benson & Hedges Gold",
+    "origin": "🇬🇧 UK",
+    "style": "Classic Gold",
+    "tagline": "Smooth, refined British Virginia in an iconic gold box."
+  }
+]
