@@ -82,5 +82,12 @@
     "origin": "🇬🇧 UK",
     "style": "Classic Gold",
     "tagline": "Smooth British Virginia blend in a gold box."
+  },
+  {
+    "id": "camel_crush",
+    "name": "Camel Crush",
+    "origin": "🇺🇸 USA",
+    "style": "Filtered / Crushable capsule",
+    "tagline": "Keep it uncrushed for standard tobacco taste or crush it mid-smoke for a minty hit."
   }
 ]
