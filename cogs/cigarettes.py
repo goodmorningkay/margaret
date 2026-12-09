@@ -18,6 +18,7 @@ from utils.formatting import (
     COLOR_SMOKE,
     COLOR_SUCCESS,
     discord_timestamp,
+    format_ordinal,
     format_packs_equivalent,
     rank_badge,
 )
@@ -101,10 +102,14 @@ class CigarettesCog(
         self,
         user: discord.abc.User,
         pack: Pack,
+        smoked_count: int,
     ) -> discord.Embed:
         embed = discord.Embed(color=COLOR_EMBER)
         embed.set_author(
-            name=f"🚬 {user.display_name} lit up a {pack.name}",
+            name=(
+                f"🚬 {user.display_name} lit up a {pack.name.lower()} "
+                f"for the {format_ordinal(smoked_count)} time"
+            ),
             icon_url=user.display_avatar.url,
         )
         return embed
@@ -131,7 +136,7 @@ class CigarettesCog(
 
         self.cooldowns.mark_used(user_id)
         try:
-            await self.bot.repo.record_smoke(
+            result = await self.bot.repo.record_smoke(
                 user_id,
                 pack.id,
                 guild_id=interaction.guild_id,
@@ -140,7 +145,7 @@ class CigarettesCog(
             self.cooldowns.reset(user_id)
             raise
 
-        embed = self._build_smoke_embed(interaction.user, pack)
+        embed = self._build_smoke_embed(interaction.user, pack, result.smoked_count)
         if interaction.response.is_done():
             await interaction.followup.send(embed=embed, ephemeral=False)
         else:

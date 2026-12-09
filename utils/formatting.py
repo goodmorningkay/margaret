@@ -25,6 +25,16 @@ def format_packs_equivalent(count: int) -> str:
     return f"{packs:,.2f} packs"
 
 
+def format_ordinal(n: int) -> str:
+    """Format an integer as an English ordinal (e.g. '1st', '2nd', '3rd', '11th', '1,001st')."""
+    abs_n = abs(n)
+    if 11 <= (abs_n % 100) <= 13:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(abs_n % 10, "th")
+    return f"{n:,}{suffix}"
+
+
 def rank_badge(rank: int) -> str:
     if rank == 1:
         return "🥇"

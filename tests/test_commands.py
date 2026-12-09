@@ -110,7 +110,7 @@ async def test_cigarettes_commands_end_to_end(bot_with_cogs: MargaretBot) -> Non
     inter_smoke.response.send_message.assert_awaited_once()
     smoke_kwargs = inter_smoke.response.send_message.call_args.kwargs
     assert isinstance(smoke_kwargs["embed"], discord.Embed)
-    assert smoke_kwargs["embed"].author.name == "🚬 Alice lit up a Marlboro Red"
+    assert smoke_kwargs["embed"].author.name == "🚬 Alice lit up a marlboro red for the 1st time"
     assert smoke_kwargs["embed"].description is None
     assert smoke_kwargs["embed"].fields == []
     assert smoke_kwargs["embed"].footer.text is None
@@ -264,3 +264,57 @@ async def test_user_install_contexts_for_cigarettes_commands(bot_with_cogs: Marg
     select_inter.original_response.assert_awaited_once()
     smoke_now_view = select_inter.response.edit_message.call_args.kwargs["view"]
     assert smoke_now_view.message is select_inter.original_response.return_value
+
+
+async def test_smoke_embed_ordinal_progression_and_reset(bot_with_cogs: MargaretBot) -> None:
+    cog = bot_with_cogs.get_cog("CigarettesCog")
+    assert cog is not None
+
+    bob = _make_user(3001, "Bob")
+    await cog.pick.callback(cog, _make_interaction(bob), pack="Marlboro Red")
+
+    # 1st smoke
+    inter_1 = _make_interaction(bob)
+    await cog.smoke.callback(cog, inter_1)
+    assert (
+        inter_1.response.send_message.call_args.kwargs["embed"].author.name
+        == "🚬 Bob lit up a marlboro red for the 1st time"
+    )
+
+    # 2nd smoke
+    cog.cooldowns.reset(bob.id)
+    inter_2 = _make_interaction(bob)
+    await cog.smoke.callback(cog, inter_2)
+    assert (
+        inter_2.response.send_message.call_args.kwargs["embed"].author.name
+        == "🚬 Bob lit up a marlboro red for the 2nd time"
+    )
+
+    # Switch pack -> 3rd overall smoke
+    await cog.pick.callback(cog, _make_interaction(bob), pack="Benson & Hedges Gold")
+    cog.cooldowns.reset(bob.id)
+    inter_3 = _make_interaction(bob)
+    await cog.smoke.callback(cog, inter_3)
+    assert (
+        inter_3.response.send_message.call_args.kwargs["embed"].author.name
+        == "🚬 Bob lit up a benson & hedges gold for the 3rd time"
+    )
+
+    # 4th smoke
+    cog.cooldowns.reset(bob.id)
+    inter_4 = _make_interaction(bob)
+    await cog.smoke.callback(cog, inter_4)
+    assert (
+        inter_4.response.send_message.call_args.kwargs["embed"].author.name
+        == "🚬 Bob lit up a benson & hedges gold for the 4th time"
+    )
+
+    # Reset smoked count -> next smoke is 1st again
+    await bot_with_cogs.repo.reset_lungs(bob.id)
+    cog.cooldowns.reset(bob.id)
+    inter_reset_smoke = _make_interaction(bob)
+    await cog.smoke.callback(cog, inter_reset_smoke)
+    assert (
+        inter_reset_smoke.response.send_message.call_args.kwargs["embed"].author.name
+        == "🚬 Bob lit up a benson & hedges gold for the 1st time"
+    )

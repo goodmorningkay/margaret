@@ -7,7 +7,12 @@ import discord
 from bot import MargaretBot
 from cogs.cigarettes import SmokeCooldownTracker
 from config import PROJECT_ROOT, Settings
-from utils.formatting import format_bytes, format_duration, format_packs_equivalent
+from utils.formatting import (
+    format_bytes,
+    format_duration,
+    format_ordinal,
+    format_packs_equivalent,
+)
 
 
 def test_smoke_cooldown_tracker_7_5_seconds() -> None:
@@ -41,6 +46,26 @@ def test_formatting_helpers() -> None:
 
     assert format_bytes(512) == "512 B"
     assert format_bytes(2048) == "2.00 KB"
+
+    assert format_ordinal(1) == "1st"
+    assert format_ordinal(2) == "2nd"
+    assert format_ordinal(3) == "3rd"
+    assert format_ordinal(4) == "4th"
+    assert format_ordinal(10) == "10th"
+    assert format_ordinal(11) == "11th"
+    assert format_ordinal(12) == "12th"
+    assert format_ordinal(13) == "13th"
+    assert format_ordinal(21) == "21st"
+    assert format_ordinal(22) == "22nd"
+    assert format_ordinal(23) == "23rd"
+    assert format_ordinal(100) == "100th"
+    assert format_ordinal(101) == "101st"
+    assert format_ordinal(111) == "111th"
+    assert format_ordinal(112) == "112th"
+    assert format_ordinal(113) == "113th"
+    assert format_ordinal(1000) == "1,000th"
+    assert format_ordinal(1001) == "1,001st"
+    assert format_ordinal(1011) == "1,011th"
 
 
 async def test_dev_commands_scope_with_and_without_dev_guild() -> None:
