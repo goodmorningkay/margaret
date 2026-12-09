@@ -111,8 +111,7 @@ async def test_cigarettes_commands_end_to_end(bot_with_cogs: MargaretBot) -> Non
     smoke_kwargs = inter_smoke.response.send_message.call_args.kwargs
     assert isinstance(smoke_kwargs["embed"], discord.Embed)
     assert smoke_kwargs["embed"].author.name == "🚬 Alice lit up a Marlboro Red"
-    assert smoke_kwargs["embed"].description
-    assert "Marlboro Red" in smoke_kwargs["embed"].description
+    assert smoke_kwargs["embed"].description is None
     assert smoke_kwargs["embed"].fields == []
     assert smoke_kwargs["embed"].footer.text is None
     assert "ephemeral" not in smoke_kwargs

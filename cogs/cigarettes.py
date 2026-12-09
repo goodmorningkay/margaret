@@ -19,7 +19,6 @@ from utils.formatting import (
     COLOR_SUCCESS,
     discord_timestamp,
     format_packs_equivalent,
-    pick_smoke_line,
     rank_badge,
 )
 from utils.packs import Pack
@@ -103,10 +102,7 @@ class CigarettesCog(
         user: discord.abc.User,
         pack: Pack,
     ) -> discord.Embed:
-        embed = discord.Embed(
-            description=pick_smoke_line(pack),
-            color=COLOR_EMBER,
-        )
+        embed = discord.Embed(color=COLOR_EMBER)
         embed.set_author(
             name=f"🚬 {user.display_name} lit up a {pack.name}",
             icon_url=user.display_avatar.url,
