@@ -360,7 +360,7 @@ class CigarettesCog(
             total_pages=total_pages,
             render_page=_render_page,
         )
-        await interaction.response.send_message(embed=first_embed, view=view)
+        await interaction.response.send_message(embed=first_embed, view=view, ephemeral=True)
         view.message = await interaction.original_response()
 
     # ------------------------------------------------------------------ #
