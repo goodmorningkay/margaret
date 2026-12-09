@@ -101,6 +101,7 @@ class MargaretBot(commands.Bot):
 
         await self.load_extension("cogs.cigarettes")
         await self.load_extension("cogs.dev")
+        await self.load_extension("cogs.misc")
         log.info(
             "Loaded cogs (dev commands scope: %s)",
             f"guild {self.settings.dev_guild_id}"
