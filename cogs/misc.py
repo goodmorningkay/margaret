@@ -26,7 +26,7 @@ class MiscCog(commands.Cog):
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def about(self, interaction: discord.Interaction) -> None:
         embed = discord.Embed(colour=COLOR_SMOKE)
-        embed.description = "Margaret is a Discord bot created by `goodmorningkay` as a suggestion inspired by Sora's vape commands, but for cigarettes."
+        embed.description = "Margaret is a Discord bot created by `goodmorningkay` as a suggestion inspired by sore's vape commands, but for cigarettes."
         embed.add_field(
             name="Need help or have any suggestions?",
             value="[Join our Discord and we'll gladly help or listen.](https://discord.gg/hunZEeePwW)"
